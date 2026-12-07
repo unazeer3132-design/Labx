@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabCare | Laboratory Management</title>
+<style>
+:root{--blue:#1264a3;--navy:#12334d;--bg:#f3f7fb;--white:#fff;--line:#dce5ee;--green:#16834a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#203040}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:25px}header p{margin:6px 0 0;font-size:13px;opacity:.9}
+main{max-width:1100px;margin:18px auto;padding:0 12px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.nav button{border:0;border-radius:8px;padding:11px 14px;background:#dce8f3;color:#173b59;font-weight:bold;cursor:pointer}.nav button.active{background:var(--blue);color:#fff}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 3px 12px #12334d0b}
+h2{font-size:20px;margin:0 0 14px}h3{margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.stat small{color:#60758a}.stat strong{display:block;font-size:25px;margin-top:7px;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:bold;margin:0 0 6px;color:#41566a}
+input,select,textarea{width:100%;padding:11px;border:1px solid #c8d5e1;border-radius:7px;background:#fff;font:inherit;margin-bottom:12px}
+textarea{min-height:100px;resize:vertical}
+button.primary{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:bold;cursor:pointer}
+button.secondary{background:#e7eef5;color:#173b59;border:0;border-radius:8px;padding:10px 13px;font-weight:bold;cursor:pointer}
+button.danger{background:#fff0ee;color:var(--red);border:1px solid #f0c8c2;border-radius:8px;padding:8px 10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf4fa}
+.tablewrap{overflow:auto}.muted{color:#65798c;font-size:13px}.hidden{display:none}.notice{background:#fff7db;border:1px solid #ecd68b;border-radius:8px;padding:12px;font-size:13px;line-height:1.5}
+@media print{header,.nav,.no-print,button{display:none!important}body{background:#fff}.panel{box-shadow:none;border:0}main{max-width:none;margin:0;padding:0}}
+</style>
+</head>
+<body>
+<header><h1>LabCare</h1><p>Laboratory Management System • Patient Register • Reports • Payments</p></header>
+<main>
+<div id="login" class="panel">
+<h2>Staff Login</h2>
+<p class="muted">Demo access only. Change these credentials in the code before any public use.</p>
+<div class="grid"><div><label>Username</label><input id="user" value="admin"></div><div><label>Password</label><input id="pass" type="password" value="Lab@1234"></div></div>
+<button class="primary" onclick="login()">Login</button>
+<p class="muted">Demo username: admin • Password: Lab@1234</p>
+</div>
+<div id="app" class="hidden">
+<div class="nav no-print">
+<button class="active" onclick="showTab('dashboard',this)">Dashboard</button>
+<button onclick="showTab('patient',this)">Patient Entry</button>
+<button onclick="showTab('reports',this)">Reports</button>
+<button onclick="showTab('payments',this)">Payments / Due</button>
+<button onclick="showTab('settings',this)">Settings & Backup</button>
+<button onclick="logout()">Logout</button>
+</div>
+<section id="dashboard" class="tab">
+<div class="stats">
+<div class="stat"><small>Total Patients</small><strong id="statPatients">0</strong></div>
+<div class="stat"><small>Total Reports</small><strong id="statReports">0</strong></div>
+<div class="stat"><small>Total Due (Rs.)</small><strong id="statDue">0</strong></div>
+<div class="stat"><small>Collected (Rs.)</small><strong id="statPaid">0</strong></div>
+</div>
+<div class="panel"><h2>Recent Patients</h2><div class="tablewrap"><table><thead><tr><th>Patient ID</th><th>Name</th><th>Phone</th><th>Date</th></tr></thead><tbody id="recent"></tbody></table></div></div>
+</section>
+<section id="patient" class="tab hidden">
+<div class="panel"><h2>Patient Entry</h2>
+<form id="patientForm">
+<div class="grid">
+<div><label>Patient ID / Lab No.</label><input id="pid" required placeholder="e.g. LC-1001"></div>
+<div><label>Patient Name</label><input id="pname" required></div>
+<div><label>Age</label><input id="age" type="number" min="0"></div>
+<div><label>Gender</label><select id="gender"><option>Not specified</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div><label>Phone</label><input id="phone" type="tel"></div>
+<div><label>Doctor / Referrer</label><input id="doctor"></div>
+<div><label>Test(s)</label><input id="tests" required placeholder="CBC, LFT, etc."></div>
+<div><label>Total Charges (Rs.)</label><input id="charges" type="number" min="0" value="0"></div>
+<div><label>Amount Paid (Rs.)</label><input id="paid" type="number" min="0" value="0"></div>
+</div>
+<label>Report Result / Notes</label><textarea id="result" placeholder="Enter result details here."></textarea>
+<button class="primary" type="submit">Save Patient & Report</button>
+</form></div>
+</section>
+<section id="reports" class="tab hidden">
+<div class="panel"><h2>Patient Reports</h2><input id="searchReport" placeholder="Search ID, name, test..." oninput="renderReports()"><div class="tablewrap"><table><thead><tr><th>ID</th><th>Patient</th><th>Test</th><th>Date</th><th>Result</th><th>Action</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+</section>
+<section id="payments" class="tab hidden">
+<div class="panel"><h2>Payments & Outstanding Due</h2><div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>Charges</th><th>Paid</th><th>Due</th><th>Add Payment</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
+</section>
+<section id="settings" class="tab hidden">
+<div class="panel"><h2>Lab Settings</h2><label>Laboratory Name</label><input id="labName" value="LabCare"><label>Address / Contact</label><input id="labContact" placeholder="Lab address and phone"><button class="primary" onclick="saveSettings()">Save Settings</button></div>
+<div class="panel"><h2>Data Backup</h2><p class="muted">Export your register to a JSON file and keep it in a secure location. Import replaces the current browser data.</p><button class="secondary" onclick="backup()">Download Backup</button> <label style="margin-top:14px">Import backup file</label><input type="file" id="backupFile" accept=".json" onchange="restore(event)"></div>
+<div class="notice">Important: this is a basic demo, not a secure clinical LIS. Data is stored only in this browser on this device. It does not sync between devices. Public hosting does not make patient data private; do not enter real patient information. Real lab use requires secure server/database, proper authentication, access controls, backups, and clinical validation.</div>
+</section>
+</div>
+</main>
+<script>
+const DEMO_USER='admin', DEMO_PASS='Lab@1234';
+let patients=JSON.parse(localStorage.getItem('labcarePatients')||'[]');
+let settings=JSON.parse(localStorage.getItem('labcareSettings')||'{"name":"LabCare","contact":""}');
+function login(){if(document.getElementById('user').value===DEMO_USER&&document.getElementById('pass').value===DEMO_PASS){document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');refresh();}else alert('Incorrect demo login.');}
+function logout(){document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');}
+function showTab(id,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');refresh();}
+function save(){localStorage.setItem('labcarePatients',JSON.stringify(patients));}
+document.getElementById('patientForm').addEventListener('submit',e=>{e.preventDefault();let p={id:pid.value.trim(),name:pname.value.trim(),age:age.value,gender:gender.value,phone:phone.value,doctor:doctor.value,tests:tests.value,charges:Number(charges.value||0),paid:Number(paid.value||0),result:result.value,date:new Date().toLocaleDateString()};if(paid.value>charges.value){alert('Paid amount cannot exceed charges.');return;}if(patients.some(x=>x.id===p.id)){alert('This Patient ID already exists. Please use a unique ID.');return;}patients.unshift(p);save();e.target.reset();charges.value=0;paid.value=0;alert('Patient and report saved in this browser.');refresh();showTab('dashboard',document.querySelector('.nav button'));});
+function due(p){return Math.max(0,p.charges-p.paid)}
+function refresh(){document.getElementById('statPatients').textContent=patients.length;document.getElementById('statReports').textContent=patients.length;document.getElementById('statDue').textContent=patients.reduce((a,p)=>a+due(p),0);document.getElementById('statPaid').textContent=patients.reduce((a,p)=>a+p.paid,0);document.getElementById('recent').innerHTML=patients.slice(0,8).map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.phone)}</td><td>${esc(p.date)}</td></tr>`).join('');renderReports();renderPayments();document.getElementById('labName').value=settings.name;document.getElementById('labContact').value=settings.contact;}
+function renderReports(){let q=(document.getElementById('searchReport')?.value||'').toLowerCase();document.getElementById('reportRows').innerHTML=patients.filter(p=>(p.id+p.name+p.tests).toLowerCase().includes(q)).map((p,i)=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}<br><small>${esc(p.age||'')} ${esc(p.gender||'')}</small></td><td>${esc(p.tests)}</td><td>${esc(p.date)}</td><td>${esc(p.result).slice(0,100)}</td><td><button class="secondary" onclick="printReport('${encodeURIComponent(p.id)}')">Print</button> <button class="danger" onclick="del('${encodeURIComponent(p.id)}')">Delete</button></td></tr>`).join('');}
+function renderPayments(){document.getElementById('paymentRows').innerHTML=patients.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>Rs. ${p.charges}</td><td>Rs. ${p.paid}</td><td><b>Rs. ${due(p)}</b></td><td>${due(p)>0?`<button class="secondary" onclick="addPayment('${encodeURIComponent(p.id)}')">Add payment</button>`:'Paid'}</td></tr>`).join('');}
+function addPayment(id){let p=patients.find(x=>x.id===decodeURIComponent(id));let n=Number(prompt('Enter payment received (Rs.):',due(p)));if(n>0&&n<=due(p)){p.paid+=n;save();refresh();}else if(n)alert('Enter a valid amount up to outstanding due.');}
+function del(id){if(confirm('Delete this patient record?')){patients=patients.filter(p=>p.id!==decodeURIComponent(id));save();refresh();}}
+function printReport(id){let p=patients.find(x=>x.id===decodeURIComponent(id));let w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the report.');return;}w.document.write(`<html><head><title>Lab Report</title><style>body{font-family:Arial;padding:30px}h1{text-align:center;color:#1264a3}table{width:100%;border-collapse:collapse}td{padding:10px;border:1px solid #ccc}.result{white-space:pre-wrap;border:1px solid #ccc;padding:16px;min-height:150px}</style></head><body><h1>${esc(settings.name)}</h1><p style="text-align:center">${esc(settings.contact)}</p><hr><h2>Laboratory Report</h2><table><tr><td>Patient ID</td><td>${esc(p.id)}</td><td>Date</td><td>${esc(p.date)}</td></tr><tr><td>Name</td><td>${esc(p.name)}</td><td>Age / Gender</td><td>${esc(p.age)} / ${esc(p.gender)}</td></tr><tr><td>Ref. Doctor</td><td>${esc(p.doctor)}</td><td>Phone</td><td>${esc(p.phone)}</td></tr><tr><td>Test</td><td colspan="3">${esc(p.tests)}</td></tr></table><h3>Result</h3><div class="result">${esc(p.result)}</div><p style="margin-top:70px">Authorized Signature: ____________________</p><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();}
+function saveSettings(){settings={name:labName.value.trim()||'LabCare',contact:labContact.value.trim()};localStorage.setItem('labcareSettings',JSON.stringify(settings));alert('Settings saved.');refresh();}
+function backup(){let b=new Blob([JSON.stringify({patients,settings},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='labcare-backup.json';a.click();URL.revokeObjectURL(a.href);}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.patients))throw Error();patients=d.patients;settings=d.settings||settings;save();localStorage.setItem('labcareSettings',JSON.stringify(settings));refresh();alert('Backup imported.');}catch{alert('Invalid backup file.');}};r.readAsText(f);}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body>
+</html>
